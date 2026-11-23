@@ -50,6 +50,7 @@ jobs:
           check() { ssh -o BatchMode=yes "$SSH_TARGET" "cat $2" | diff -u "deploy/$1" -; }
           check Caddyfile /etc/caddy/Caddyfile
           check nftables.conf /etc/nftables.conf
+          check 90-bbr.conf /etc/sysctl.d/90-bbr.conf
           ssh -o BatchMode=yes "$SSH_TARGET" 'sudo nft list set inet filter cloudflare_v6' > /dev/null
       - name: Install relay
         run: |
