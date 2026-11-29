@@ -2,6 +2,7 @@ package e2e
 
 import (
 	"crypto/ed25519"
+	"fmt"
 	"net/http"
 	"slices"
 	"syscall"
@@ -145,15 +146,13 @@ func TestSupatermHostStopClosesClientSessions(t *testing.T) {
 
 func TestSupatermIdleSessionsSurviveHeartbeats(t *testing.T) {
 	t.Parallel()
-	r := startRelay(t, "RELAY_HEARTBEAT_MS=200")
-	h := startSupatermHost(t, r, "idle", func(cfg *supaterm.HostConfig) {
-		cfg.Heartbeat = 200 * time.Millisecond
-		cfg.KeepAlive = 200 * time.Millisecond
-	})
+	const heartbeat = 200 * time.Millisecond
+	r := startRelay(t, fmt.Sprintf("RELAY_HEARTBEAT_MS=%d", heartbeat.Milliseconds()))
+	h := startSupatermHost(t, r, "idle", func(cfg *supaterm.HostConfig) { cfg.Heartbeat = heartbeat })
 	c := newSupatermClient(t, r, h)
 	c.environment(t)
 	s := c.session(t)
-	time.Sleep(time.Second)
+	time.Sleep(15 * heartbeat)
 	if s.Closed() {
 		t.Fatalf("idle tunnel closed: %v", s.Err())
 	}
@@ -168,13 +167,14 @@ func TestSupatermIdleSessionsSurviveHeartbeats(t *testing.T) {
 func TestSupatermTunnelKeepalivesCrossAnIdleRelay(t *testing.T) {
 	t.Parallel()
 	r := startRelay(t)
-	h := startSupatermHost(t, r, "keepalive", func(cfg *supaterm.HostConfig) { cfg.KeepAlive = 200 * time.Millisecond })
+	const keepAlive = 200 * time.Millisecond
+	h := startSupatermHost(t, r, "keepalive", func(cfg *supaterm.HostConfig) { cfg.KeepAlive = keepAlive })
 	cl, ce := connectSupaterm(t, r, h.Address())
 	if ce != nil {
 		t.Fatal(ce)
 	}
 	before := r.metrics()["forwardedMessages"]
-	time.Sleep(time.Second)
+	time.Sleep(15 * keepAlive)
 	if cl.Session.Closed() {
 		t.Fatalf("tunnel closed: %v", cl.Session.Err())
 	}
