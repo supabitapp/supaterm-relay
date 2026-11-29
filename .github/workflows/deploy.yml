@@ -26,7 +26,7 @@ jobs:
       name: production
       url: https://relay.supaterm.com/
     env:
-      SSH_TARGET: ubuntu@13.63.231.197
+      SSH_TARGET: ec2-user@13.63.231.197
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -39,7 +39,7 @@ jobs:
       - name: Configure SSH
         env:
           SSH_KEY: ${{ secrets.RELAY_SSH_KEY }}
-          KNOWN_HOST: 13.63.231.197 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC8UbXV98tfh6AjO8Em+X+nXTVcOUUN1+FoCkzwqK/Td
+          KNOWN_HOST: 13.63.231.197 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKZS05VdUP3K6eBNEAH/2Sqaru4hC/DbdDqQq62EEalR
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
