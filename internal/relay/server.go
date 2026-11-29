@@ -26,7 +26,7 @@ const (
 	closeGrace       = time.Second
 	httpTimeout      = 5 * time.Second
 	writeTimeout     = 5 * time.Second
-	maxConnections   = 50_000
+	maxConnections   = 10_000
 	topHostsReported = 20
 	readBufferSize   = 1024
 	writeBufferSize  = 16 * 1024
