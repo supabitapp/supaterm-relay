@@ -50,6 +50,7 @@ jobs:
           check() { ssh -o BatchMode=yes "$SSH_TARGET" "cat $2" | diff -u "deploy/$1" -; }
           check Caddyfile /etc/caddy/Caddyfile
           check nftables.conf /etc/nftables.conf
+          ssh -o BatchMode=yes "$SSH_TARGET" 'sudo nft list set inet filter cloudflare_v6' > /dev/null
       - name: Install relay
         run: |
           scp -o BatchMode=yes bin/relay deploy/supaterm-relay.service "$SSH_TARGET:/tmp/"

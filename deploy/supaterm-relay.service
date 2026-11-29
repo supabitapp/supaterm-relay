@@ -19,6 +19,7 @@ ProtectHome=yes
 PrivateTmp=yes
 LimitNOFILE=131072
 MemoryMax=384M
+MemorySwapMax=0
 
 [Install]
 WantedBy=multi-user.target
