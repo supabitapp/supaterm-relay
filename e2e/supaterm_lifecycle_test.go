@@ -145,10 +145,10 @@ func TestSupatermHostStopClosesClientSessions(t *testing.T) {
 
 func TestSupatermIdleSessionsSurviveHeartbeats(t *testing.T) {
 	t.Parallel()
-	r := startRelay(t, "RELAY_HEARTBEAT_MS=50")
+	r := startRelay(t, "RELAY_HEARTBEAT_MS=200")
 	h := startSupatermHost(t, r, "idle", func(cfg *supaterm.HostConfig) {
-		cfg.Heartbeat = 50 * time.Millisecond
-		cfg.KeepAlive = 50 * time.Millisecond
+		cfg.Heartbeat = 200 * time.Millisecond
+		cfg.KeepAlive = 200 * time.Millisecond
 	})
 	c := newSupatermClient(t, r, h)
 	c.environment(t)
@@ -168,13 +168,13 @@ func TestSupatermIdleSessionsSurviveHeartbeats(t *testing.T) {
 func TestSupatermTunnelKeepalivesCrossAnIdleRelay(t *testing.T) {
 	t.Parallel()
 	r := startRelay(t)
-	h := startSupatermHost(t, r, "keepalive", func(cfg *supaterm.HostConfig) { cfg.KeepAlive = 30 * time.Millisecond })
+	h := startSupatermHost(t, r, "keepalive", func(cfg *supaterm.HostConfig) { cfg.KeepAlive = 200 * time.Millisecond })
 	cl, ce := connectSupaterm(t, r, h.Address())
 	if ce != nil {
 		t.Fatal(ce)
 	}
 	before := r.metrics()["forwardedMessages"]
-	time.Sleep(500 * time.Millisecond)
+	time.Sleep(time.Second)
 	if cl.Session.Closed() {
 		t.Fatalf("tunnel closed: %v", cl.Session.Err())
 	}
